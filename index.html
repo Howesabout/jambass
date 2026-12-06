@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jambass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Archivo:wght@400;600&display=swap">
+<style>
+/* VOICE: direct, a bit cheeky — a little silver bass box that squelches the moment you press play.
+   IDEA: a brushed-aluminium bass synth: a row of knobs, a 16-step pattern grid with orange notes, and a two-octave keyboard.
+   PICTURE: the whole box, knobs and steps big enough to grab, the playing step lit as it runs.
+   COLOUR and TYPE: aluminium #cfcfc9, graphite #1d1d1f, signal orange #ff5a1f, LED red #ff2a1a; Chakra Petch + Archivo.
+   LAYOUT: modest title, then the instrument full width; help text beneath. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#e9e8e3,#121213);--ink:light-dark(#18181a,#ecebe6);--mute:light-dark(#55544f,#a9a8a1);
+  --al:#cfcfc9;--al2:#b4b4ad;--gr:#1d1d1f;--or:#ff5a1f;--led:#ff2a1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,48px) max(4vw,12px);max-width:1240px;margin:0 auto}
+h1{font:700 clamp(36px,5.4vw,60px)/1 "Chakra Petch",sans-serif;margin:0 0 6px;letter-spacing:-.01em}
+.lede{margin:0 0 20px;color:var(--mute);max-width:66ch}
+.box{background:repeating-linear-gradient(90deg,#ffffff10 0 1px,transparent 1px 3px),linear-gradient(#dedeD8,var(--al) 45%,var(--al2));
+  border-radius:12px;padding:16px clamp(12px,2vw,26px) 22px;color:#18181a;box-shadow:0 24px 40px -18px #0009,inset 0 1px 0 #fff,inset 0 -3px 0 #0002}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.brand{font:700 30px/1 "Chakra Petch",sans-serif;letter-spacing:.02em;display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand em{font-style:normal;color:var(--or)}
+.led{width:12px;height:12px;border-radius:50%;background:#5a1410;box-shadow:inset 0 1px 2px #0008}
+.led.on{background:var(--led);box-shadow:0 0 8px var(--led)}
+.btn{min-height:44px;padding:0 16px;border:0;border-radius:6px;cursor:pointer;font:700 14px/1 "Chakra Petch",sans-serif;letter-spacing:.06em;text-transform:uppercase;
+  background:linear-gradient(#3a3a3d,var(--gr));color:#ecebe6;box-shadow:0 3px 0 #000,inset 0 1px 0 #ffffff22}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+.btn.play{background:linear-gradient(#ff7a45,var(--or));color:#18181a;min-width:96px}
+.btn.play[aria-pressed=true]{background:linear-gradient(#2a2a2c,#111);color:var(--or)}
+.grpL{font:700 11px/1 "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#56554f}
+.pats{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pats .btn{background:linear-gradient(#f4f4ef,#d9d9d2);color:#18181a;box-shadow:0 3px 0 #8a8a83}
+.pats .btn:active{box-shadow:0 1px 0 #8a8a83}
+.step{display:flex;align-items:center;gap:6px}
+.step output{min-width:3.2em;text-align:center;font:700 16px "Chakra Petch",sans-serif}
+.step .btn{width:44px;padding:0;font-size:20px}
+.knobs{display:flex;flex-wrap:wrap;gap:14px 10px;margin:18px 0 6px;padding:14px 10px;background:#0000000d;border-radius:8px}
+.kn{width:78px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:ns-resize;touch-action:none;outline:none;text-align:center}
+.dial{width:54px;height:54px;border-radius:50%;position:relative;background:radial-gradient(circle at 40% 35%,#4a4a4e,#161618 70%);
+  box-shadow:0 3px 5px #0007,0 0 0 3px #a3a39c,inset 0 1px 0 #ffffff30}
+.dial i{position:absolute;left:50%;top:5px;width:4px;height:17px;margin-left:-2px;border-radius:2px;background:var(--or);transform-origin:2px 22px}
+.kn span{font:700 11px/1.1 "Chakra Petch",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.kn output{font-size:12px;color:#4b4a45}
+.kn:focus-visible .dial{outline:3px solid var(--or);outline-offset:4px}
+.seg{display:flex;gap:4px}
+.seg button{min-height:44px;padding:0 12px;border:0;border-radius:6px;cursor:pointer;font:700 13px "Chakra Petch",sans-serif;background:#f2f2ed;color:#18181a;box-shadow:0 3px 0 #8a8a83}
+.seg button[aria-pressed=true]{background:var(--gr);color:var(--or);transform:translateY(2px);box-shadow:0 1px 0 #000}
+.wave{display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:center}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.seqw{overflow-x:auto;margin-top:12px;border-radius:8px;background:var(--gr);padding:10px}
+.seq{display:grid;grid-template-columns:44px repeat(16,minmax(30px,1fr));gap:3px;min-width:600px}
+.seq .lab{font:700 11px/1 "Chakra Petch",sans-serif;color:#8f8e88;display:flex;align-items:center;justify-content:flex-end;padding-right:6px}
+.seq .lab.sep{color:var(--or)}
+.c{height:22px;border:0;border-radius:3px;cursor:pointer;background:#2c2c2f;color:#18181a;font:700 12px/1 "Chakra Petch",sans-serif;padding:0}
+.c.blk{background:#242427}
+.c.g4{margin-left:5px}
+.c[aria-pressed=true]{background:var(--or);box-shadow:0 0 6px #ff5a1f88}
+.c.x{height:30px;background:#38383c;color:#ecebe6}
+.c.x[aria-pressed=true]{background:#ecebe6;color:#18181a;box-shadow:none}
+.c.cur{outline:2px solid #ffffffcc;outline-offset:-2px}
+.c.cur[aria-pressed=true]{background:#ffd2bd}
+.num{font:700 10px/1 "Chakra Petch",sans-serif;color:#6d6c66;text-align:center;padding-top:4px}
+.num.cur{color:var(--led)}
+.kbw{margin-top:16px;background:var(--gr);padding:8px 8px 0;border-radius:8px}
+.kb{position:relative;display:flex;height:clamp(110px,15vw,150px);user-select:none;touch-action:none}
+.key{position:relative;flex:1;background:linear-gradient(#fafaf6,#ecebe4 80%,#d6d5cd);border:1px solid #5d5c57;border-top:0;border-radius:0 0 4px 4px;cursor:pointer}
+.key.blk{position:absolute;top:0;height:60%;z-index:2;background:linear-gradient(#3a3a3d,#0d0d0e 85%);border-color:#000}
+.key.on{background:linear-gradient(#ffd2bd,#ffb08f)}.key.blk.on{background:linear-gradient(#ff7a45,var(--or))}
+.key b{position:absolute;bottom:5px;left:0;right:0;text-align:center;font:700 10px "Chakra Petch",sans-serif;color:#8a8983}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 32px;margin-top:22px;color:var(--mute);font-size:15px}
+.help h2{font:700 20px/1.2 "Chakra Petch",sans-serif;color:var(--ink);margin:0 0 4px}
+kbd{font:600 13px Archivo,sans-serif;border:1px solid currentColor;border-radius:4px;padding:0 5px}
+@media(max-width:600px){.kn{width:66px}.dial{width:46px;height:46px}.dial i{height:14px;transform-origin:2px 18px}.key b{display:none}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Jambass</h1>
+  <p class="lede">A squelchy mono bass synth with a 16-step acid sequencer, synthesised live in your browser. Program a line with slides and accents, press play, and twist the filter.</p>
+  <div class="box">
+    <div class="top">
+      <div class="brand"><span class="led" id="led"></span><span>Jam<em>bass</em></span></div>
+      <button class="btn play" id="play" aria-pressed="false">Play</button>
+      <div class="step" role="group" aria-labelledby="keyL"><span class="grpL" id="keyL">Key</span>
+        <button class="btn" id="keyDn" aria-label="Transpose down a semitone">−</button><output id="keyO" aria-live="polite">C2</output><button class="btn" id="keyUp" aria-label="Transpose up a semitone">+</button></div>
+      <div class="pats" role="group" aria-labelledby="patL"><span class="grpL" id="patL">Pattern</span><span id="pats"></span>
+        <button class="btn" id="rnd">Random</button><button class="btn" id="clr">Clear</button></div>
+    </div>
+    <div class="knobs" id="knobs">
+      <div class="wave"><span class="grpL">Wave</span><div class="seg" id="wave" role="group" aria-label="Waveform"><button data-w="sawtooth">Saw</button><button data-w="square">Square</button></div></div>
+    </div>
+    <div class="seqw"><div class="seq" id="seq" aria-label="Pattern steps"></div></div>
+    <div class="kbw"><div class="kb" id="kb" aria-label="Keyboard"></div></div>
+  </div>
+  <div class="help">
+    <div><h2>Program</h2>Click a square in the grid to put a note on that step; click it again for a rest. The rows below set each step an octave up or down, add an accent (louder, brighter) or slide into the next note. <b>Random</b> writes a fresh acid line.</div>
+    <div><h2>Play</h2>Press <b>Play</b> or <kbd>Space</kbd>. Play the keyboard with the mouse, touch, or <kbd>A</kbd>–<kbd>'</kbd> and <kbd>W E T Y U O P</kbd>; <kbd>Z</kbd>/<kbd>X</kbd> move it an octave. Hold one key and press another to glide between them.</div>
+    <div><h2>Knobs</h2>Drag a knob up or down, use the mouse wheel, or focus it and use the arrow keys; double-click to reset. A MIDI keyboard in Chrome plays it too, with CC 74 on cutoff and CC 71 on resonance; hard hits are accented.</div>
+  </div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],nm=m=>NAMES[m%12]+(Math.floor(m/12)-1),isBlack=m=>[1,3,6,8,10].includes(m%12);
+const save=(k,v)=>{try{localStorage.setItem('jb-'+k,JSON.stringify(v))}catch(e){}};
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('jb-'+k));return v??d}catch(e){return d}};
+const KLO=24,KHI=48,KEYMAP=['KeyA','KeyW','KeyS','KeyE','KeyD','KeyF','KeyT','KeyG','KeyY','KeyH','KeyU','KeyJ','KeyK','KeyO','KeyL','KeyP','Semicolon','Quote'];
+// knobs: value 0–1, a default, and how to show it
+const KN=[
+  {k:'cut',n:'Cutoff',d:.32,f:v=>fmtHz(cutHz(v))},
+  {k:'res',n:'Resonance',d:.65,f:v=>Math.round(v*100)+'%'},
+  {k:'env',n:'Env mod',d:.6,f:v=>Math.round(v*100)+'%'},
+  {k:'dec',n:'Decay',d:.4,f:v=>Math.round(decS(v)*1000)+' ms'},
+  {k:'acc',n:'Accent',d:.6,f:v=>Math.round(v*100)+'%'},
+  {k:'glide',n:'Glide',d:.35,f:v=>Math.round(v*100)+'%'},
+  {k:'sub',n:'Sub osc',d:.25,f:v=>Math.round(v*100)+'%'},
+  {k:'drive',n:'Drive',d:.35,f:v=>Math.round(v*100)+'%'},
+  {k:'dly',n:'Delay',d:.2,f:v=>Math.round(v*100)+'%'},
+  {k:'vol',n:'Volume',d:.7,f:v=>Math.round(v*100)+'%'},
+  {k:'bpm',n:'Tempo',d:(124-60)/140,f:v=>bpm(v)+' BPM'},
+  {k:'swing',n:'Swing',d:0,f:v=>Math.round(v*100)+'%'}];
+const cutHz=v=>40*2**(v*8),decS=v=>.08+v*v*1.8,bpm=v=>Math.round(60+v*140),fmtHz=h=>h>=1000?(h/1000).toFixed(1)+' kHz':Math.round(h)+' Hz';
+const P=Object.assign(Object.fromEntries(KN.map(k=>[k.k,k.d])),{wave:'sawtooth'},load('p',{}));
+let root=load('root',36),shift=load('shift',0);
+
+/* ---- patterns: tokens are semitones above the key (0–12) or '.' for a rest, with a accent, s slide, ^ octave up, v octave down ---- */
+const PATS=[
+  {n:'Squelch',s:'0a 0 12 0 3s 5 0a 0 . 0 10a 0 7s 5 3 0'},
+  {n:'Rolling',s:'0 0^ 0 0a 3 0^s 0 . 5a 5 7^s 7 0 0a 10s 12'},
+  {n:'Slow burn',s:'0a . 0 . 7s 5 . 3 0a . 0 12s 10 . 7 3'}];
+const parse=s=>s.trim().split(/\s+/).map(t=>t[0]==='.'?{n:null,o:0,a:false,s:false}:
+  {n:parseInt(t),o:t.includes('^')?1:t.includes('v')?-1:0,a:t.includes('a'),s:t.includes('s')});
+let steps=load('steps',null)||parse(PATS[0].s);
+
+/* ---- UI: knobs ---- */
+$('knobs').insertAdjacentHTML('beforeend',KN.map(k=>`<div class="kn" role="slider" tabindex="0" aria-label="${k.n}" aria-valuemin="0" aria-valuemax="100" data-k="${k.k}">
+  <div class="dial"><i></i></div><span>${k.n}</span><output></output></div>`).join(''));
+function showKnob(el){const k=KN.find(x=>x.k===el.dataset.k),v=P[k.k];el.querySelector('i').style.transform=`rotate(${-135+270*v}deg)`;
+  const t=k.f(v);el.querySelector('output').textContent=t;el.setAttribute('aria-valuenow',Math.round(v*100));el.setAttribute('aria-valuetext',t)}
+document.querySelectorAll('.kn').forEach(el=>{const k=el.dataset.k,def=KN.find(x=>x.k===k).d;
+  const set=v=>{P[k]=Math.max(0,Math.min(1,v));showKnob(el);save('p',P);applyControls()};
+  let y0,v0;
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);el.focus();y0=e.clientY;v0=P[k]});
+  el.addEventListener('pointermove',e=>{if(el.hasPointerCapture(e.pointerId))set(v0+(y0-e.clientY)/(e.shiftKey?600:160))});
+  el.addEventListener('dblclick',()=>set(def));
+  el.addEventListener('wheel',e=>{e.preventDefault();set(P[k]-Math.sign(e.deltaY)*.02)},{passive:false});
+  el.addEventListener('keydown',e=>{const d={ArrowUp:.02,ArrowRight:.02,ArrowDown:-.02,ArrowLeft:-.02,PageUp:.1,PageDown:-.1}[e.key];
+    if(d!=null){set(P[k]+d);e.preventDefault();e.stopPropagation()}else if(e.key==='Home'){set(0);e.preventDefault()}else if(e.key==='End'){set(1);e.preventDefault()}});
+  showKnob(el)});
+function showWave(){document.querySelectorAll('#wave button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===P.wave))}
+$('wave').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;P.wave=b.dataset.w;save('p',P);showWave();applyControls()});
+showWave();
+
+/* ---- UI: sequencer grid ---- */
+const ROWS=[12,11,10,9,8,7,6,5,4,3,2,1,0],cells=[],ctlCells={o:[],a:[],s:[]},nums=[];
+function buildSeq(){
+  let h='<div class="lab"></div>'+Array.from({length:16},(_,i)=>`<div class="num" data-i="${i}">${i+1}</div>`).join('');
+  for(const r of ROWS){h+=`<div class="lab" data-r="${r}"></div>`;
+    for(let i=0;i<16;i++)h+=`<button class="c${i%4===0&&i?' g4':''}" data-r="${r}" data-i="${i}" aria-pressed="false"></button>`}
+  for(const[k,l]of[['o','Octave'],['a','Accent'],['s','Slide']]){h+=`<div class="lab sep">${l}</div>`;
+    for(let i=0;i<16;i++)h+=`<button class="c x${i%4===0&&i?' g4':''}" data-x="${k}" data-i="${i}" aria-pressed="false"></button>`}
+  $('seq').innerHTML=h;
+  $('seq').querySelectorAll('.c[data-r]').forEach(c=>{(cells[+c.dataset.r]??=[])[+c.dataset.i]=c});
+  $('seq').querySelectorAll('.c[data-x]').forEach(c=>ctlCells[c.dataset.x][+c.dataset.i]=c);
+  $('seq').querySelectorAll('.num').forEach(n=>nums[+n.dataset.i]=n);
+}
+buildSeq();
+function showSeq(){
+  $('seq').querySelectorAll('.lab[data-r]').forEach(l=>{const r=+l.dataset.r;l.textContent=NAMES[(root+r)%12]+(r===12?'′':'')});
+  for(const r of ROWS)for(let i=0;i<16;i++){const c=cells[r][i],on=steps[i].n===r;c.setAttribute('aria-pressed',on);
+    c.classList.toggle('blk',isBlack(root+r));c.setAttribute('aria-label',`Step ${i+1}, ${NAMES[(root+r)%12]}${r===12?' octave':''}`)}
+  for(let i=0;i<16;i++){const s=steps[i],o=ctlCells.o[i];
+    o.textContent=s.o>0?'▲':s.o<0?'▼':'';o.setAttribute('aria-pressed',s.o!==0);o.setAttribute('aria-label',`Step ${i+1} octave: ${s.o>0?'up':s.o<0?'down':'normal'}`);
+    ctlCells.a[i].textContent=s.a?'A':'';ctlCells.a[i].setAttribute('aria-pressed',s.a);ctlCells.a[i].setAttribute('aria-label',`Step ${i+1} accent`);
+    ctlCells.s[i].textContent=s.s?'S':'';ctlCells.s[i].setAttribute('aria-pressed',s.s);ctlCells.s[i].setAttribute('aria-label',`Step ${i+1} slide`)}
+  $('keyO').textContent=nm(root);
+}
+function seqChanged(){showSeq();save('steps',steps);save('root',root)}
+$('seq').addEventListener('click',e=>{const c=e.target.closest('.c');if(!c)return;const i=+c.dataset.i,s=steps[i];
+  if(c.dataset.r!=null){const r=+c.dataset.r;s.n=s.n===r?null:r;if(s.n!=null&&!playing)preview(i)}
+  else if(c.dataset.x==='o')s.o=s.o===0?1:s.o===1?-1:0;
+  else s[c.dataset.x]=!s[c.dataset.x];
+  seqChanged()});
+$('pats').innerHTML=PATS.map((p,i)=>`<button class="btn" data-p="${i}">${p.n}</button>`).join('');
+$('pats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){steps=parse(PATS[+b.dataset.p].s);seqChanged()}});
+$('clr').addEventListener('click',()=>{steps=parse(Array(16).fill('.').join(' '));seqChanged()});
+// a random acid line: minor-pentatonic notes, the odd rest, accents, slides and octave jumps
+$('rnd').addEventListener('click',()=>{const sc=[0,0,0,3,5,7,10,12],R=Math.random;
+  steps=Array.from({length:16},(_,i)=>R()<(i%4===0?.08:.22)?{n:null,o:0,a:false,s:false}:
+    {n:sc[Math.floor(R()*sc.length)],o:R()<.15?1:R()<.06?-1:0,a:R()<.28,s:R()<.2});seqChanged()});
+const setRoot=m=>{root=Math.max(24,Math.min(48,m));seqChanged()};
+$('keyDn').addEventListener('click',()=>setRoot(root-1));$('keyUp').addEventListener('click',()=>setRoot(root+1));
+showSeq();
+
+/* ---- UI: keyboard ---- */
+const keyEls=new Map();
+{const whites=[];for(let m=KLO;m<=KHI;m++)if(!isBlack(m))whites.push(m);
+ $('kb').innerHTML=whites.map(m=>`<div class="key" data-m="${m}"><b>${m%12===0?nm(m):''}</b></div>`).join('');
+ const w=100/whites.length;
+ for(let m=KLO;m<=KHI;m++)if(isBlack(m)){const i=whites.indexOf(m-1)+1;
+   $('kb').insertAdjacentHTML('beforeend',`<div class="key blk" data-m="${m}" style="left:${i*w-w*.3}%;width:${w*.6}%"></div>`)}
+ $('kb').querySelectorAll('.key').forEach(k=>keyEls.set(+k.dataset.m,k))}
+
+/* ---- Audio engine: one voice ---- */
+let ctx,osc,sub,subG,f1,f2,shaper,vca,accG,master,dlySend,dly,fb,lastDrive=-1;
+const gain=v=>{const g=ctx.createGain();g.gain.value=v;return g};
+function init(){
+  if(ctx){if(ctx.state!=='running')ctx.resume();return}
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  osc=ctx.createOscillator();sub=ctx.createOscillator();sub.type='square';subG=gain(0);
+  f1=ctx.createBiquadFilter();f2=ctx.createBiquadFilter();f1.type=f2.type='lowpass';f1.Q.value=.5;   // two poles' worth of filters: a steep, squelchy 24 dB slope
+  shaper=ctx.createWaveShaper();shaper.oversample='4x';
+  vca=gain(0);accG=gain(1);master=gain(.7);
+  const mix=gain(1),hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=28;
+  const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=10;comp.knee.value=4;comp.attack.value=.002;comp.release.value=.12;
+  osc.connect(gain(.3)).connect(mix);sub.connect(subG).connect(mix);
+  mix.connect(f1).connect(f2).connect(shaper).connect(vca).connect(accG).connect(hp).connect(master).connect(comp).connect(ctx.destination);
+  // a dotted-eighth echo
+  dlySend=gain(0);dly=ctx.createDelay(2);fb=gain(.35);const dlp=ctx.createBiquadFilter();dlp.type='lowpass';dlp.frequency.value=2500;
+  accG.connect(dlySend).connect(dly).connect(dlp).connect(fb).connect(dly);dlp.connect(master);
+  osc.frequency.value=65.4;sub.frequency.value=32.7;osc.start();sub.start();
+  applyControls();
+  ctx.onstatechange=()=>$('led').classList.toggle('on',ctx.state==='running'&&playing);
+}
+const mtof=m=>440*2**((m-69)/12);
+function applyControls(){
+  if(!ctx)return;const n=ctx.currentTime,T=(p,v,tc=.02)=>p.setTargetAtTime(v,n,tc);
+  osc.type=P.wave;
+  const hz=cutHz(P.cut);T(f1.frequency,hz);T(f2.frequency,hz);T(f2.Q,.7+P.res**1.5*22);
+  T(subG.gain,P.sub*.3);T(master.gain,P.vol*.6);
+  if(P.drive!==lastDrive){lastDrive=P.drive;const c=new Float32Array(2048),a=1+P.drive*9;
+    for(let i=0;i<2048;i++){const x=i/1023.5-1;c[i]=Math.tanh(a*x)/Math.tanh(a)*(1/(1+P.drive*.8))}shaper.curve=c}
+  T(dlySend.gain,P.dly*.55);T(fb.gain,.2+P.dly*.45);T(dly.delayTime,.75*60/bpm(P.bpm),.1);
+}
+// sound a note at time t. legato: glide to it without restarting the envelopes (a slide, or overlapping keys)
+function voiceNote(m,t,{acc=false,legato=false,glide=.05}={}){
+  const f=mtof(m);
+  for(const[o,ff]of[[osc,f],[sub,f/2]]){o.frequency.cancelScheduledValues(t);
+    if(legato)o.frequency.setTargetAtTime(ff,t,glide);else o.frequency.setValueAtTime(ff,t)}
+  const ac=acc?P.acc:0;
+  accG.gain.setTargetAtTime(1+ac*.6,t,.004);
+  if(legato)return;
+  vca.gain.cancelScheduledValues(t);vca.gain.setTargetAtTime(1,t,.002);
+  // filter envelope: a sweep down from above the cutoff, in cents, deeper and snappier on accents
+  const cents=1200*(P.env*4.5+ac*2.2),tc=decS(P.dec)*(acc?.55:1)/3;
+  for(const fl of[f1,f2]){fl.detune.cancelScheduledValues(t);fl.detune.setValueAtTime(cents,t);fl.detune.setTargetAtTime(0,t+.002,tc)}
+}
+function gateOff(t){vca.gain.cancelScheduledValues(t);vca.gain.setTargetAtTime(0,t,.008)}
+
+/* ---- Sequencer: schedules notes a little ahead on the audio clock ---- */
+let playing=false,stepI=0,nextT=0,timer=null,held=false,marks=[];
+function stepDur(i){const d=60/bpm(P.bpm)/4,sw=P.swing*.33;return i%2===0?d*(1+sw):d*(1-sw)}
+function schedStep(i,t){
+  const s=steps[i],next=steps[(i+1)%16],d=stepDur(i);
+  if(s.n==null){held=false;return}
+  voiceNote(root+s.n+12*s.o,t,{acc:s.a,legato:held,glide:.035+P.glide*.07});
+  held=s.s&&next.n!=null;      // a slide holds the gate open into the next note
+  if(!held)gateOff(t+d*.55);
+}
+function tickSeq(){while(nextT<ctx.currentTime+.12){schedStep(stepI,nextT);marks.push([stepI,nextT]);nextT+=stepDur(stepI);stepI=(stepI+1)%16}}
+function play(){init();if(playing)return;playing=true;stepI=0;held=false;nextT=ctx.currentTime+.06;tickSeq();timer=setInterval(tickSeq,25);showPlay()}
+function stop(){if(!playing)return;playing=false;clearInterval(timer);marks=[];if(!live.length)gateOff(ctx.currentTime);showPlay();mark(-1)}
+function showPlay(){$('play').setAttribute('aria-pressed',playing);$('play').textContent=playing?'Stop':'Play';$('led').classList.toggle('on',playing&&ctx?.state==='running')}
+$('play').addEventListener('click',()=>playing?stop():play());
+let shown=-1;
+function mark(i){if(i===shown)return;
+  if(shown>=0){for(const r of ROWS)cells[r][shown].classList.remove('cur');for(const k in ctlCells)ctlCells[k][shown].classList.remove('cur');nums[shown].classList.remove('cur')}
+  shown=i;if(i>=0){for(const r of ROWS)cells[r][i].classList.add('cur');for(const k in ctlCells)ctlCells[k][i].classList.add('cur');nums[i].classList.add('cur')}}
+(function frame(){if(ctx&&playing){while(marks.length&&marks[0][1]<=ctx.currentTime){mark(marks[0][0]);marks.shift()}}requestAnimationFrame(frame)})();
+function preview(i){init();const s=steps[i],t=ctx.currentTime;voiceNote(root+s.n+12*s.o,t,{acc:s.a});if(!live.length)gateOff(t+.18)}
+
+/* ---- Live play: mono, last-note priority, gliding between overlapping notes ---- */
+const live=[];   // held notes, newest last: [note, src]
+function keyOn(m,src,acc=false){
+  init();if(live.some(([n,s])=>s===src&&n===m))return;
+  const legato=live.length>0;live.push([m,src]);keyEls.get(m)?.classList.add('on');
+  voiceNote(m,ctx.currentTime,{acc,legato,glide:.008+P.glide*.12});
+}
+function keyOff(m,src){
+  const i=live.findIndex(([n,s])=>n===m&&s===src);if(i<0)return;live.splice(i,1);
+  if(!live.some(([n])=>n===m))keyEls.get(m)?.classList.remove('on');
+  if(!ctx)return;const t=ctx.currentTime;
+  if(live.length)voiceNote(live.at(-1)[0],t,{legato:true,glide:.008+P.glide*.12});else if(!playing)gateOff(t);
+}
+const ptr=new Map(),kb=$('kb');
+kb.addEventListener('pointerdown',e=>{try{kb.setPointerCapture(e.pointerId)}catch(x){}move(e)});
+kb.addEventListener('pointermove',e=>{if(ptr.has(e.pointerId)||e.buttons)move(e)});
+['pointerup','pointercancel'].forEach(t=>kb.addEventListener(t,e=>{const o=ptr.get(e.pointerId);if(o!=null)keyOff(o,'p'+e.pointerId);ptr.delete(e.pointerId)}));
+function move(e){
+  const k=document.elementFromPoint(e.clientX,e.clientY)?.closest('.key'),m=k?+k.dataset.m:null,old=ptr.get(e.pointerId),id='p'+e.pointerId;
+  if(m===(old??null))return;
+  if(m!=null){ptr.set(e.pointerId,m);keyOn(m,id)}else ptr.delete(e.pointerId);
+  if(old!=null)keyOff(old,id);   // after the new note, so sliding across keys glides
+}
+const down=new Map();
+function setShift(n){shift=Math.max(-1,Math.min(1,n));save('shift',shift)}
+addEventListener('keydown',e=>{
+  if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||e.target.closest?.('.kn'))return;
+  const c=e.code,i=KEYMAP.indexOf(c);
+  if(i>=0){const m=36+i+12*shift;down.set(c,m);keyOn(m,'k'+c);e.preventDefault()}
+  else if(c==='Space'&&!e.target.closest?.('button')){e.preventDefault();playing?stop():play()}
+  else if(c==='KeyZ')setShift(shift-1);else if(c==='KeyX')setShift(shift+1);
+});
+addEventListener('keyup',e=>{const c=e.code;if(down.has(c)){keyOff(down.get(c),'k'+c);down.delete(c)}});
+addEventListener('blur',()=>{for(const[m,s]of[...live])keyOff(m,s);down.clear();ptr.clear()});
+
+/* ---- Web MIDI (Chrome) ---- */
+if(navigator.requestMIDIAccess)navigator.requestMIDIAccess().then(a=>{
+  const hook=()=>a.inputs.forEach(inp=>inp.onmidimessage=ev=>{
+    const[s,n,v]=ev.data,c=s&0xf0;
+    if(c===0x90&&v>0)keyOn(n,'midi',v>100);else if(c===0x80||(c===0x90&&v===0))keyOff(n,'midi');
+    else if(c===0xb0&&(n===74||n===71)){const k=n===74?'cut':'res';P[k]=v/127;showKnob(document.querySelector(`.kn[data-k="${k}"]`));save('p',P);applyControls()}
+  });hook();a.onstatechange=hook;
+}).catch(()=>{});
+}
+</script>
+</body>
+</html>
